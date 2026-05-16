@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T-store | Mobile Legends Diamonds</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="particleCanvas"></canvas>
+  <div class="cursor-aura" id="cursorAura"></div>
+  <div class="mesh mesh-1"></div>
+  <div class="mesh mesh-2"></div>
+  <div class="mesh mesh-3"></div>
+  <div class="scan-grid"></div>
+  <div class="noise-layer"></div>
+
+  <main class="app">
+    <nav class="navbar">
+      <button class="brand" onclick="scrollToTop()">
+        <span class="brand-logo">
+          <i>T</i>
+        </span>
+        <span>
+          <strong>T-store</strong>
+          <small>Mobile Legends Diamonds</small>
+        </span>
+      </button>
+
+      <div class="nav-links">
+        <a href="#packages">الباقات</a>
+        <a href="#payment">الدفع</a>
+        <a href="#order">الطلب</a>
+        <button onclick="openSystemGate()">لوحة النظام</button>
+      </div>
+
+      <div class="currency-box">
+        <button id="iqdBtn" class="active" onclick="setCurrency('IQD')">IQD</button>
+        <button id="usdBtn" onclick="setCurrency('USD')">USD</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-text reveal">
+        <div class="eyebrow">⚡ T-store • شحن جواهر موبايل لجند</div>
+        <h1>
+          واجهة متجر
+          <span>سريعة، براقة، ومختلفة</span>
+        </h1>
+        <p>
+          اختر الباقة حسب طريقة الدفع، أرسل Player ID و Zone ID، وارفع صورة إثبات الدفع.
+          كل طلب يظهر داخل لوحة النظام مع السعر والتاريخ والحالة.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn primary" href="#packages">استعراض الباقات</a>
+          <button class="btn glass" onclick="openSystemGate()">دخول لوحة النظام</button>
+        </div>
+
+        <div class="contact-chip">
+          <div>
+            <small>Instagram</small>
+            <strong>@t_store-in</strong>
+          </div>
+          <div>
+            <small>للطلب والدعم</small>
+            <strong>@tstorehelp</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-art reveal delay-1">
+        <div class="prism-card" id="prismCard">
+          <div class="card-shine"></div>
+          <div class="orbit orbit-1"></div>
+          <div class="orbit orbit-2"></div>
+          <div class="orbit orbit-3"></div>
+
+          <div class="gem-core">
+            <span>💎</span>
+          </div>
+
+          <div class="floating-pill pill-a">IQD ⇄ USD</div>
+          <div class="floating-pill pill-b">Proof Image</div>
+          <div class="floating-pill pill-c">System Panel</div>
+
+          <div class="vault-info">
+            <h2>Diamond Vault</h2>
+            <p>أسعار قابلة للتعديل، طلبات محفوظة تجريبيًا، ولوحة نظام واضحة.</p>
+            <div class="vault-stats">
+              <div><small>الصرف</small><b>1530</b></div>
+              <div><small>الدفع</small><b>4 طرق</b></div>
+              <div><small>الحالة</small><b>جاهز</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="marquee">
+      <div class="marquee-track">
+        <span>💎 68 Diamonds</span>
+        <span>🎟️ Weekly Pass</span>
+        <span>💎 1041 Diamonds</span>
+        <span>⚡ Zain Cash</span>
+        <span>💳 MasterCard</span>
+        <span>📱 Asiacell</span>
+        <span>🟡 Binance</span>
+        <span>💎 6146 Diamonds</span>
+      </div>
+    </section>
+
+    <section class="section" id="packages">
+      <div class="section-head reveal">
+        <div>
+          <small>الباقات</small>
+          <h2>اختر الباقة حسب طريقة الدفع</h2>
+        </div>
+        <p>
+          زين كاش والماستركارد بنفس السعر. آسياسيل له سعر منفصل. باينانس قابل للتعديل من لوحة النظام.
+        </p>
+      </div>
+
+      <div class="tools reveal delay-1">
+        <input id="searchInput" type="search" placeholder="ابحث عن 68 أو 1041 أو اشتراك..." oninput="renderPackages()" />
+        <select id="paymentFilter" onchange="renderPackages(); renderOrderSelect();">
+          <option value="zain">Zain Cash / MasterCard</option>
+          <option value="asiacell">Asiacell</option>
+          <option value="binance">Binance Crypto</option>
+        </select>
+        <select id="sortSelect" onchange="renderPackages()">
+          <option value="default">ترتيب افتراضي</option>
+          <option value="low">الأرخص أولًا</option>
+          <option value="high">الأغلى أولًا</option>
+        </select>
+      </div>
+
+      <div class="packages-grid" id="packagesGrid"></div>
+    </section>
+
+    <section class="section payment-section" id="payment">
+      <div class="panel reveal">
+        <div class="panel-icon">💳</div>
+        <small>طرق الدفع</small>
+        <h2>معلومات الدفع مخفية حاليًا</h2>
+        <p>الأرقام الحقيقية تظهر كنجوم الآن، ويمكن تعديلها من لوحة النظام في أي وقت.</p>
+        <div class="payment-list" id="paymentList"></div>
+      </div>
+
+      <div class="panel reveal delay-1">
+        <div class="panel-icon">🛡️</div>
+        <small>ملاحظات</small>
+        <h2>لا نطلب كلمة مرور</h2>
+        <p>
+          المطلوب فقط Player ID و Zone ID. أضف صورة إثبات الدفع وتاريخ الدفع ورقم العملية حتى تتم المراجعة بسرعة.
+        </p>
+        <div class="warning">
+          هذه نسخة واجهة. حفظ الصور والطلبات الآن تجريبي داخل المتصفح فقط.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="order">
+      <div class="order-shell reveal">
+        <div class="section-head compact">
+          <div>
+            <small>إرسال الطلب</small>
+            <h2>نموذج طلب T-store</h2>
+          </div>
+          <p>املأ البيانات وسيظهر الطلب مباشرة في لوحة النظام.</p>
+        </div>
+
+        <form class="order-form" id="orderForm" onsubmit="submitOrder(event)">
+          <div class="field">
+            <label>طريقة الدفع</label>
+            <select id="paymentMethod" onchange="renderOrderSelect(); updateOrderPricePreview();" required>
+              <option value="zain">Zain Cash</option>
+              <option value="mastercard">MasterCard</option>
+              <option value="asiacell">رصيد Asiacell</option>
+              <option value="binance">Binance Crypto</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>الباقة</label>
+            <select id="orderPackage" onchange="updateOrderPricePreview()" required></select>
+          </div>
+
+          <div class="price-preview" id="orderPricePreview">السعر: —</div>
+
+          <div class="field">
+            <label>Player ID</label>
+            <input id="playerId" type="text" placeholder="مثال: 123456789" required />
+          </div>
+
+          <div class="field">
+            <label>Zone ID</label>
+            <input id="zoneId" type="text" placeholder="مثال: 1234" required />
+          </div>
+
+          <div class="field">
+            <label>اسم اللاعب</label>
+            <input id="playerName" type="text" placeholder="اختياري" />
+          </div>
+
+          <div class="field">
+            <label>تاريخ الدفع</label>
+            <input id="paymentDate" type="date" required />
+          </div>
+
+          <div class="field">
+            <label>رقم العملية / TxID / رقم الهاتف</label>
+            <input id="transactionId" type="text" placeholder="مثال: TX-12345 أو رقم التحويل" required />
+          </div>
+
+          <div class="field">
+            <label>صورة إثبات الدفع</label>
+            <input id="paymentProof" type="file" accept="image/*" onchange="previewProof(event)" required />
+          </div>
+
+          <div class="proof-preview" id="proofPreview">
+            <span>اسحب صورة الإثبات هنا أو اخترها من جهازك</span>
+          </div>
+
+          <div class="field full">
+            <label>ملاحظة إضافية</label>
+            <textarea id="orderNote" placeholder="أي ملاحظة للطلب..."></textarea>
+          </div>
+
+          <button class="btn primary full" type="submit">إرسال الطلب للوحة النظام</button>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      <strong>T-store</strong>
+      <span>Mobile Legends Diamonds • @t_store-in • الدعم @tstorehelp</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="systemGate">
+    <div class="modal gate-modal">
+      <div class="modal-head">
+        <div>
+          <h3>دخول لوحة النظام</h3>
+          <p>أدخل الرمز السري لفتح الطلبات وتعديل الأسعار.</p>
+        </div>
+        <button class="close" onclick="closeModals()">×</button>
+      </div>
+
+      <form class="modal-body" onsubmit="loginSystem(event)">
+        <div class="field full">
+          <label>رمز الدخول</label>
+          <input id="systemCodeInput" type="password" placeholder="••••••" required />
+        </div>
+
+        <button class="btn primary full" type="submit">دخول</button>
+        <div class="hint">رمز التجربة الحالي: 7777</div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="systemPanel">
+    <div class="system-modal">
+      <div class="system-head">
+        <div>
+          <h3>لوحة النظام — T-store</h3>
+          <p>كل شيء واضح: الطلبات، الصور، الأسعار، الدفع، والملخص.</p>
+        </div>
+        <button class="close" onclick="closeModals()">×</button>
+      </div>
+
+      <div class="system-grid">
+        <aside class="system-side">
+          <button class="system-tab active" onclick="showSystemTab('orders', this)">📦 الطلبات</button>
+          <button class="system-tab" onclick="showSystemTab('prices', this)">💎 الأسعار</button>
+          <button class="system-tab" onclick="showSystemTab('payments', this)">💳 الدفع</button>
+          <button class="system-tab" onclick="showSystemTab('summary', this)">📊 الملخص</button>
+        </aside>
+
+        <section class="system-content">
+          <div class="system-view active" id="sys-orders">
+            <div class="system-title">
+              <div>
+                <h4>طلبات الشحن</h4>
+                <p>كل طلب يحتوي على السعر، طريقة الدفع، تاريخ الدفع، وصورة الإثبات.</p>
+              </div>
+              <button class="btn glass" onclick="clearOrders()">مسح الطلبات التجريبية</button>
+            </div>
+            <div class="orders-list" id="ordersList"></div>
+          </div>
+
+          <div class="system-view" id="sys-prices">
+            <div class="system-title">
+              <div>
+                <h4>تعديل الأسعار</h4>
+                <p>عدّل أسعار Zain Cash وMasterCard وAsiacell وBinance لأي باقة.</p>
+              </div>
+              <button class="btn primary" onclick="savePrices()">حفظ الأسعار</button>
+            </div>
+            <div class="price-editor" id="priceEditor"></div>
+          </div>
+
+          <div class="system-view" id="sys-payments">
+            <div class="system-title">
+              <div>
+                <h4>تفاصيل الدفع</h4>
+                <p>الأرقام مخفية حاليًا، ويمكن تعديلها من هنا.</p>
+              </div>
+              <button class="btn primary" onclick="savePayments()">حفظ الدفع</button>
+            </div>
+            <div class="payment-editor" id="paymentEditor"></div>
+          </div>
+
+          <div class="system-view" id="sys-summary">
+            <div class="system-title">
+              <div>
+                <h4>ملخص النظام</h4>
+                <p>إحصائيات تجريبية حسب الطلبات المحفوظة محليًا.</p>
+              </div>
+            </div>
+            <div class="summary-grid" id="summaryGrid"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="image-viewer" id="imageViewer" onclick="closeImageViewer()">
+    <img id="viewerImage" alt="Payment proof" />
+  </div>
+
+  <div class="toast" id="toast">تم</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
